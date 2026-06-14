@@ -1,8 +1,39 @@
 import { useEffect, useState } from 'react';
 import { fetchSiteContent, isSupabaseConfigured } from '../lib/supabase';
-import { defaultSiteContent, SiteContent } from '../utils/siteContent';
+import { defaultSiteContent } from '../utils/siteContent';
+import type { SiteContent } from '../utils/siteContent';
 
 export const SITE_CONTENT_KEY = 'portfolio';
+
+const mergeSiteContent = (remote: Partial<SiteContent>): SiteContent => ({
+  ...defaultSiteContent,
+  ...remote,
+  profile: {
+    ...defaultSiteContent.profile,
+    ...remote.profile
+  },
+  assets: {
+    ...defaultSiteContent.assets,
+    ...remote.assets
+  },
+  pages: {
+    ...defaultSiteContent.pages,
+    ...remote.pages,
+    currentlyWorking: {
+      ...defaultSiteContent.pages.currentlyWorking,
+      ...remote.pages?.currentlyWorking,
+      professionalItems:
+        remote.pages?.currentlyWorking?.professionalItems ??
+        defaultSiteContent.pages.currentlyWorking.professionalItems,
+      personalItems:
+        remote.pages?.currentlyWorking?.personalItems ??
+        defaultSiteContent.pages.currentlyWorking.personalItems
+    }
+  },
+  resume: remote.resume ?? defaultSiteContent.resume,
+  projects: remote.projects ?? defaultSiteContent.projects,
+  linkedInPosts: remote.linkedInPosts ?? defaultSiteContent.linkedInPosts
+});
 
 export const useSiteContent = () => {
   const [content, setContent] = useState<SiteContent>(defaultSiteContent);
@@ -24,7 +55,7 @@ export const useSiteContent = () => {
         if (!active) return;
 
         if (data) {
-          setContent({ ...defaultSiteContent, ...(data as Partial<SiteContent>) });
+          setContent(mergeSiteContent(data as Partial<SiteContent>));
         }
       } catch (fetchError) {
         if (active) {

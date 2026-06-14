@@ -2,11 +2,13 @@ import { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { Menu, X, Sun, Moon } from 'lucide-react';
 import { useColorScheme } from '../hooks/useColorScheme';
+import { useSiteContent } from '../hooks/useSiteContent';
 
 const Navbar = () => {
   const [isOpen, setIsOpen] = useState(false);
   const location = useLocation();
-  const { scheme, setScheme, toggleScheme } = useColorScheme();
+  const { scheme, toggleScheme } = useColorScheme();
+  const { content } = useSiteContent();
 
   useEffect(() => {
     setIsOpen(false);
@@ -31,7 +33,7 @@ const Navbar = () => {
       <div className="container mx-auto px-4 md:px-6 py-4">
         <div className="flex justify-between items-center">
           <Link to="/" className="text-2xl font-bold text-primary-600">
-            Trey Rosenfeldt
+            {content.pages.siteName}
           </Link>
 
           {/* Desktop Navigation */}
@@ -62,7 +64,7 @@ const Navbar = () => {
                 className="p-2 rounded-full hover:bg-gray-200 transition-colors"
                 aria-label="Toggle theme"
               >
-                {scheme === 'default' ? (
+                {scheme === 'dark' ? (
                   <Sun size={20} className="text-primary-600" />
                 ) : (
                   <Moon size={20} className="text-primary-600" />
@@ -85,7 +87,7 @@ const Navbar = () => {
               className="p-2 rounded-full hover:bg-gray-200 transition-colors"
               aria-label="Toggle theme"
             >
-              {scheme === 'default' ? (
+              {scheme === 'dark' ? (
                 <Sun size={20} className="text-primary-600" />
               ) : (
                 <Moon size={20} className="text-primary-600" />

@@ -12,6 +12,9 @@ const Home = () => {
   const currentRole = resume.experience[0];
   const education = resume.education[0];
   const latestCertifications = resume.certifications.slice(0, 2);
+  const professionalItems = pages.currentlyWorking.professionalItems.filter(item => item.title.trim() || item.description.trim());
+  const personalItems = pages.currentlyWorking.personalItems.filter(item => item.title.trim() || item.description.trim());
+  const hasCurrentWork = professionalItems.length > 0 || personalItems.length > 0;
 
   const handleCumminsClick = () => {
     if (scheme === 'cummins') {
@@ -71,7 +74,7 @@ const Home = () => {
                 <div className="bg-white rounded-lg p-6 shadow-sm">
                   <div className="flex items-center mb-4">
                     <GraduationCap size={24} className="text-primary-600 mr-2" />
-                    <h2 className="text-xl font-bold text-gray-900">Education</h2>
+                    <h2 className="text-xl font-bold text-gray-900">{pages.homeEducationHeading}</h2>
                   </div>
                   <div>
                     <p className="font-bold text-gray-800">{education.degree}</p>
@@ -94,7 +97,7 @@ const Home = () => {
                 <div className="bg-white rounded-lg p-6 shadow-sm">
                   <div className="flex items-center mb-1">
                     <h2 className="text-xl font-bold text-gray-900">
-                      Current Position: <span className="ml-1 text-gray-900 font-semibold">{currentRole.title}</span>
+                      {pages.homeCurrentPositionHeading}: <span className="ml-1 text-gray-900 font-semibold">{currentRole.title}</span>
                     </h2>
                   </div>
                   <div className="flex items-center">
@@ -116,7 +119,7 @@ const Home = () => {
 
                 {/* Featured Skills */}
                 <div className="bg-white rounded-lg p-6 shadow-sm">
-                  <h2 className="text-xl font-bold text-gray-900 mb-4">Featured Skills</h2>
+                  <h2 className="text-xl font-bold text-gray-900 mb-4">{pages.homeSkillsHeading}</h2>
                   <div className="flex flex-wrap gap-2">
                     {topSkills.map((skill, index) => (
                       <span 
@@ -133,7 +136,7 @@ const Home = () => {
                 <div className="bg-white rounded-lg p-6 shadow-sm">
                   <div className="flex items-center mb-4">
                     <Award size={24} className="text-primary-600 mr-2" />
-                    <h2 className="text-xl font-bold text-gray-900">Latest Certifications</h2>
+                    <h2 className="text-xl font-bold text-gray-900">{pages.homeCertificationsHeading}</h2>
                   </div>
                   <div className="space-y-4">
                     {latestCertifications.map((cert, index) => (
@@ -154,7 +157,7 @@ const Home = () => {
                   className="inline-flex items-center bg-primary-600 text-white px-6 py-3 rounded-lg hover:bg-primary-700 transition-colors w-full justify-center"
                 >
                   <FileText size={20} className="mr-2" />
-                  View Full Resume
+                  {pages.homeResumeButton}
                 </Link>
               </div>
             </div>
@@ -162,52 +165,55 @@ const Home = () => {
         </div>
       </section>
 
-      {/* Current Work Section */}
-      <section className="py-16 bg-white">
-        <div className="container mx-auto px-4 md:px-6">
-          <h2 className="text-3xl font-bold text-gray-900 mb-12 text-center">Currently Working On</h2>
-          <div className="grid md:grid-cols-2 gap-8 mb-12">
-            {/* Professional Projects */}
-            <motion.div 
-              initial={{ opacity: 0, x: -20 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.5 }}
-              className="space-y-6"
-            >
-              <h3 className="text-xl font-bold text-blue-600 mb-4">{pages.currentlyWorking.professionalTitle}</h3>
-              {pages.currentlyWorking.professionalItems.map((item, index) => (
-                <div key={index} className="bg-blue-50 p-6 rounded-lg">
-                  <h4 className="font-bold text-gray-900 mb-2">{item.title}</h4>
-                  <p className="text-gray-700">{item.description}</p>
-                </div>
-              ))}
-            </motion.div>
+      {hasCurrentWork && (
+        <section className="py-16 bg-white">
+          <div className="container mx-auto px-4 md:px-6">
+            <h2 className="text-3xl font-bold text-gray-900 mb-12 text-center">{pages.currentWorkHeading}</h2>
+            <div className="grid md:grid-cols-2 gap-8 mb-12">
+              {professionalItems.length > 0 && (
+                <motion.div 
+                  initial={{ opacity: 0, x: -20 }}
+                  whileInView={{ opacity: 1, x: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ duration: 0.5 }}
+                  className="space-y-6"
+                >
+                  <h3 className="text-xl font-bold text-blue-600 mb-4">{pages.currentlyWorking.professionalTitle}</h3>
+                  {professionalItems.map((item, index) => (
+                    <div key={index} className="bg-blue-50 p-6 rounded-lg">
+                      <h4 className="font-bold text-gray-900 mb-2">{item.title}</h4>
+                      <p className="text-gray-700">{item.description}</p>
+                    </div>
+                  ))}
+                </motion.div>
+              )}
 
-            {/* Personal Projects */}
-            <motion.div 
-              initial={{ opacity: 0, x: 20 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.5 }}
-              className="space-y-6"
-            >
-              <h3 className="text-xl font-bold text-green-600 mb-4">{pages.currentlyWorking.personalTitle}</h3>
-              {pages.currentlyWorking.personalItems.map((item, index) => (
-                <div key={index} className="bg-green-50 p-6 rounded-lg">
-                  <h4 className="font-bold text-gray-900 mb-2">{item.title}</h4>
-                  <p className="text-gray-700">{item.description}</p>
-                </div>
-              ))}
-            </motion.div>
+              {personalItems.length > 0 && (
+                <motion.div 
+                  initial={{ opacity: 0, x: 20 }}
+                  whileInView={{ opacity: 1, x: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ duration: 0.5 }}
+                  className="space-y-6"
+                >
+                  <h3 className="text-xl font-bold text-green-600 mb-4">{pages.currentlyWorking.personalTitle}</h3>
+                  {personalItems.map((item, index) => (
+                    <div key={index} className="bg-green-50 p-6 rounded-lg">
+                      <h4 className="font-bold text-gray-900 mb-2">{item.title}</h4>
+                      <p className="text-gray-700">{item.description}</p>
+                    </div>
+                  ))}
+                </motion.div>
+              )}
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
+      )}
 
       {/* Featured Projects Section */}
       <section className="py-16 bg-gray-50">
         <div className="container mx-auto px-4 md:px-6">
-          <h2 className="text-3xl font-bold text-gray-900 mb-12 text-center">Featured Projects</h2>
+          <h2 className="text-3xl font-bold text-gray-900 mb-12 text-center">{pages.featuredProjectsHeading}</h2>
           <div className="grid md:grid-cols-3 gap-8">
             {featuredProjects.map((project, index) => (
               <motion.div 
@@ -254,7 +260,7 @@ const Home = () => {
       {/* LinkedIn Updates Section */}
       <section className="py-16 bg-white">
         <div className="container mx-auto px-4 md:px-6">
-          <h2 className="text-3xl font-bold text-gray-900 mb-8 text-center">Latest Updates</h2>
+          <h2 className="text-3xl font-bold text-gray-900 mb-8 text-center">{pages.latestUpdatesHeading}</h2>
           <div className="relative">
             <LinkedInFeed />
           </div>

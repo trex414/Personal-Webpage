@@ -6,7 +6,7 @@ import { useSiteContent } from '../hooks/useSiteContent';
 const Resume = () => {
   const [activeTab, setActiveTab] = useState('experience');
   const { content } = useSiteContent();
-  const { resume, assets } = content;
+  const { resume, assets, pages } = content;
 
   const tabs = [
     { id: 'experience', label: 'Experience', icon: <Briefcase size={18} /> },
@@ -37,9 +37,9 @@ const Resume = () => {
           transition={{ duration: 0.5 }}
           className="max-w-3xl mx-auto text-center mb-10"
         >
-          <h1 className="text-4xl md:text-5xl font-bold text-gray-900 mb-6">Resume</h1>
+          <h1 className="text-4xl md:text-5xl font-bold text-gray-900 mb-6">{pages.resumeHeading}</h1>
           <p className="text-xl text-gray-600 mb-8">
-            My professional experience, education, and qualifications
+            {pages.resumeIntro}
           </p>
           <div className="flex justify-center gap-4">
             <button 

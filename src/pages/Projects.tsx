@@ -24,9 +24,9 @@ const Projects = () => {
           transition={{ duration: 0.5 }}
           className="max-w-3xl mx-auto text-center mb-16"
         >
-          <h1 className="text-4xl md:text-5xl font-bold text-gray-900 mb-6">My Projects</h1>
+          <h1 className="text-4xl md:text-5xl font-bold text-gray-900 mb-6">{content.pages.projectsHeading}</h1>
           <p className="text-xl text-gray-600">
-            A collection of data analysis and visualization projects that showcase my skills and expertise
+            {content.pages.projectsIntro}
           </p>
         </motion.div>
 

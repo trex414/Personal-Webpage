@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { defaultColors, purdueColors, cumminsColors } from '../utils/colors';
 
-export type ColorScheme = 'default' | 'purdue' | 'cummins';
+export type ColorScheme = 'default' | 'purdue' | 'cummins' | 'dark';
 
 export const useColorScheme = () => {
   const [scheme, setScheme] = useState<ColorScheme>(() => {
@@ -11,7 +11,9 @@ export const useColorScheme = () => {
 
   useEffect(() => {
     const root = document.documentElement;
-    const colors = scheme === 'purdue' 
+    root.classList.toggle('dark', scheme === 'dark');
+
+    const colors = scheme === 'purdue' || scheme === 'dark'
       ? defaultColors 
       : scheme === 'default' 
         ? purdueColors 
@@ -32,7 +34,7 @@ export const useColorScheme = () => {
     setScheme,
     toggleScheme: () => setScheme(prev => {
       if (prev === 'cummins') return 'default';
-      return prev === 'default' ? 'purdue' : 'default';
+      return prev === 'dark' ? 'purdue' : 'dark';
     })
   };
 };

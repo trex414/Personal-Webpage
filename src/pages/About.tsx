@@ -32,7 +32,7 @@ const About = () => {
           transition={{ duration: 0.5 }}
           className="max-w-3xl mx-auto text-center mb-16"
         >
-          <h1 className="text-4xl md:text-5xl font-bold text-gray-900 mb-6">About Me</h1>
+          <h1 className="text-4xl md:text-5xl font-bold text-gray-900 mb-6">{pages.aboutHeading}</h1>
           <p className="text-xl text-gray-600">
             {pages.aboutSubtitle}
           </p>
@@ -46,7 +46,7 @@ const About = () => {
             transition={{ duration: 0.5, delay: 0.2 }}
             className="md:col-span-2"
           >
-            <h2 className="text-2xl font-bold text-gray-900 mb-6">My Background</h2>
+            <h2 className="text-2xl font-bold text-gray-900 mb-6">{pages.aboutBackgroundHeading}</h2>
             <div className="space-y-4 text-gray-700">
               {pages.aboutBackground.map((paragraph, index) => (
                 <p key={index}>{paragraph}</p>
@@ -60,7 +60,7 @@ const About = () => {
             transition={{ duration: 0.5, delay: 0.3 }}
             className="bg-blue-50 p-6 rounded-lg"
           >
-            <h2 className="text-2xl font-bold text-gray-900 mb-6">Core Competencies</h2>
+            <h2 className="text-2xl font-bold text-gray-900 mb-6">{pages.aboutCompetenciesHeading}</h2>
             <ul className="space-y-4">
               <li className="flex items-start">
                 <Code className="text-blue-600 mr-3 mt-1" size={20} />
@@ -108,7 +108,7 @@ const About = () => {
           transition={{ duration: 0.5, delay: 0.4 }}
           className="mb-20"
         >
-          <h2 className="text-2xl font-bold text-gray-900 mb-8 text-center">Technical Skills</h2>
+          <h2 className="text-2xl font-bold text-gray-900 mb-8 text-center">{pages.aboutSkillsHeading}</h2>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
             {/* Advanced Skills */}
             <div className="bg-white p-6 rounded-lg shadow-sm">

@@ -35,6 +35,29 @@ export const signInAdmin = async (email: string, password: string) => {
   return { email: data.user.email as string, accessToken: data.access_token as string };
 };
 
+export const signInWithGoogle = () => {
+  if (!supabaseUrl || !supabaseAnonKey) throw new Error('Supabase is not configured.');
+
+  const redirectTo = `${window.location.origin}/admin`;
+  window.location.href = `${supabaseUrl}/auth/v1/authorize?provider=google&redirect_to=${encodeURIComponent(redirectTo)}`;
+};
+
+export const storeSessionFromUrl = () => {
+  const hash = new URLSearchParams(window.location.hash.replace(/^#/, ''));
+  const accessToken = hash.get('access_token');
+
+  if (!accessToken) return null;
+
+  const payload = JSON.parse(atob(accessToken.split('.')[1])) as { email?: string };
+  const email = payload.email ?? 'Google account';
+
+  localStorage.setItem(ACCESS_TOKEN_KEY, accessToken);
+  localStorage.setItem(ADMIN_EMAIL_KEY, email);
+  window.history.replaceState({}, document.title, window.location.pathname);
+
+  return { email, accessToken };
+};
+
 export const signOutAdmin = () => {
   localStorage.removeItem(ACCESS_TOKEN_KEY);
   localStorage.removeItem(ADMIN_EMAIL_KEY);

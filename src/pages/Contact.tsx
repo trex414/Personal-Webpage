@@ -58,7 +58,7 @@ const Contact = () => {
           transition={{ duration: 0.5 }}
           className="max-w-3xl mx-auto text-center mb-16"
         >
-          <h1 className="text-4xl md:text-5xl font-bold text-gray-900 mb-6">Get In Touch</h1>
+          <h1 className="text-4xl md:text-5xl font-bold text-gray-900 mb-6">{content.pages.contactHeading}</h1>
           <p className="text-xl text-gray-600">
             {content.pages.contactIntro}
           </p>
@@ -82,8 +82,8 @@ const Contact = () => {
                   </div>
                   <div>
                     <h3 className="font-medium text-gray-900 mb-1">Email</h3>
-                    <a href="mailto:treyrosenfeldt@gmail.com" className="text-primary-600 hover:underline">
-                      treyrosenfeldt@gmail.com
+                    <a href={`mailto:${content.profile.email}`} className="text-primary-600 hover:underline">
+                      {content.profile.email}
                     </a>
                   </div>
                 </div>
@@ -105,12 +105,12 @@ const Contact = () => {
                   <div>
                     <h3 className="font-medium text-gray-900 mb-1">LinkedIn</h3>
                     <a 
-                      href="http://www.linkedin.com/in/trey-rosenfeldt" 
+                      href={content.profile.linkedin} 
                       target="_blank" 
                       rel="noopener noreferrer" 
                       className="text-primary-600 hover:underline"
                     >
-                      linkedin.com/in/trey-rosenfeldt
+                      {content.profile.linkedin.replace(/^https?:\/\//, '')}
                     </a>
                   </div>
                 </div>
