@@ -29,20 +29,22 @@ CREATE TABLE IF NOT EXISTS contact_submissions (
 
 ALTER TABLE contact_submissions ENABLE ROW LEVEL SECURITY;
 
--- Allow authenticated users to read their own submissions
-CREATE POLICY "Users can read own submissions"
+-- Only the portfolio owner can read contact submissions.
+-- Checking the authenticated JWT avoids querying the protected auth.users table.
+DROP POLICY IF EXISTS "Users can read own submissions" ON contact_submissions;
+DROP POLICY IF EXISTS "Only Trey can read submissions" ON contact_submissions;
+
+CREATE POLICY "Only Trey can read submissions"
   ON contact_submissions
   FOR SELECT
   TO authenticated
-  USING (auth.uid() IN (
-    SELECT auth.uid()
-    FROM auth.users
-    WHERE email = contact_submissions.email
-  ));
+  USING ((select auth.jwt() ->> 'email') = 'treyrosenfeldt@gmail.com');
 
 -- Allow anyone to create submissions
+DROP POLICY IF EXISTS "Anyone can create submissions" ON contact_submissions;
+
 CREATE POLICY "Anyone can create submissions"
   ON contact_submissions
   FOR INSERT
-  TO anon
+  TO anon, authenticated
   WITH CHECK (true);

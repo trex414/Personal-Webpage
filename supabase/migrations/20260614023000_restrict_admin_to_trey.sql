@@ -3,6 +3,11 @@ DROP POLICY IF EXISTS "Authenticated users can upload site images" ON storage.ob
 DROP POLICY IF EXISTS "Authenticated users can upload site documents" ON storage.objects;
 DROP POLICY IF EXISTS "Authenticated users can update site images" ON storage.objects;
 DROP POLICY IF EXISTS "Authenticated users can update site documents" ON storage.objects;
+DROP POLICY IF EXISTS "Only Trey can manage site content" ON site_content;
+DROP POLICY IF EXISTS "Only Trey can upload site images" ON storage.objects;
+DROP POLICY IF EXISTS "Only Trey can upload site documents" ON storage.objects;
+DROP POLICY IF EXISTS "Only Trey can update site images" ON storage.objects;
+DROP POLICY IF EXISTS "Only Trey can update site documents" ON storage.objects;
 
 CREATE POLICY "Only Trey can manage site content"
   ON site_content

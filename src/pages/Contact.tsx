@@ -24,7 +24,8 @@ const Contact = () => {
           name: String(formData.name),
           email: String(formData.email),
           subject: String(formData.subject),
-          message: String(formData.message)
+          message: String(formData.message),
+          company: String(formData.company ?? '')
         });
       } else {
         const response = await fetch('https://formspree.io/f/xkgraqpy', {
@@ -42,7 +43,10 @@ const Contact = () => {
 
       navigate('/success');
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'An error occurred');
+      const message = err instanceof Error ? err.message : '';
+      setError(message.includes('Edge Function') || message.includes('Failed to fetch')
+        ? 'The message service is temporarily unavailable. Please email me directly at treyrosenfeldt@gmail.com while it is being restored.'
+        : message || 'Your message could not be sent. Please try again.');
     } finally {
       setIsSubmitting(false);
     }
@@ -73,7 +77,7 @@ const Contact = () => {
             className="lg:col-span-1"
           >
             <div className="bg-white p-6 rounded-lg shadow-sm h-full">
-              <h2 className="text-2xl font-bold text-gray-900 mb-6">Contact Information</h2>
+              <h2 className="text-2xl font-bold text-gray-900 mb-6">{content.uiText.contactInformation}</h2>
               
               <div className="space-y-6">
                 <div className="flex items-start">
@@ -81,8 +85,8 @@ const Contact = () => {
                     <Mail className="text-primary-600" size={20} />
                   </div>
                   <div>
-                    <h3 className="font-medium text-gray-900 mb-1">Email</h3>
-                    <a href={`mailto:${content.profile.email}`} className="text-primary-600 hover:underline">
+                    <h3 className="font-medium text-gray-900 mb-1">{content.uiText.emailLabel}</h3>
+                    <a href={`mailto:${content.profile.email}`} className="inline-flex min-h-11 items-center text-primary-600 hover:underline">
                       {content.profile.email}
                     </a>
                   </div>
@@ -93,8 +97,8 @@ const Contact = () => {
                     <Phone className="text-primary-600" size={20} />
                   </div>
                   <div>
-                    <h3 className="font-medium text-gray-900 mb-1">Phone</h3>
-                    <p className="text-gray-600">Available upon request</p>
+                    <h3 className="font-medium text-gray-900 mb-1">{content.uiText.phoneLabel}</h3>
+                    <p className="text-gray-600">{content.uiText.phoneValue}</p>
                   </div>
                 </div>
                 
@@ -103,7 +107,7 @@ const Contact = () => {
                     <Linkedin className="text-primary-600" size={20} />
                   </div>
                   <div>
-                    <h3 className="font-medium text-gray-900 mb-1">LinkedIn</h3>
+                    <h3 className="font-medium text-gray-900 mb-1">{content.uiText.linkedinLabel}</h3>
                     <a 
                       href={content.profile.linkedin} 
                       target="_blank" 
@@ -117,7 +121,7 @@ const Contact = () => {
               </div>
               
               <div className="mt-10">
-                <h3 className="font-medium text-gray-900 mb-3">Availability</h3>
+                <h3 className="font-medium text-gray-900 mb-3">{content.uiText.availabilityLabel}</h3>
                 <p className="text-gray-600">
                   {content.pages.availability}
                 </p>
@@ -133,7 +137,7 @@ const Contact = () => {
             className="lg:col-span-2"
           >
             <div className="bg-white p-6 rounded-lg shadow-sm">
-              <h2 className="text-2xl font-bold text-gray-900 mb-6">Send Me a Message</h2>
+              <h2 className="text-2xl font-bold text-gray-900 mb-6">{content.uiText.sendMessage}</h2>
               
               {error && (
                 <div className="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded mb-6">
@@ -142,6 +146,10 @@ const Contact = () => {
               )}
               
               <form onSubmit={handleSubmit}>
+                <div className="sr-only" aria-hidden="true">
+                  <label htmlFor="company">Company website</label>
+                  <input id="company" name="company" type="text" tabIndex={-1} autoComplete="off" />
+                </div>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
                   <div>
                     <label htmlFor="name" className="block text-gray-700 font-medium mb-2">
@@ -152,6 +160,7 @@ const Contact = () => {
                       id="name"
                       name="name"
                       required
+                      maxLength={100}
                       className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500 outline-none transition-colors"
                       placeholder="John Doe"
                     />
@@ -166,6 +175,7 @@ const Contact = () => {
                       id="email"
                       name="email"
                       required
+                      maxLength={254}
                       className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500 outline-none transition-colors"
                       placeholder="john@example.com"
                     />
@@ -181,6 +191,7 @@ const Contact = () => {
                     id="subject"
                     name="subject"
                     required
+                    maxLength={160}
                     className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500 outline-none transition-colors"
                     placeholder="Project Inquiry"
                   />
@@ -194,6 +205,7 @@ const Contact = () => {
                     id="message"
                     name="message"
                     required
+                    maxLength={5000}
                     rows={6}
                     className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500 outline-none transition-colors resize-none"
                     placeholder="Your message here..."

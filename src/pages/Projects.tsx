@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { ArrowRight } from 'lucide-react';
 import { useSiteContent } from '../hooks/useSiteContent';
+import SmartImage from '../components/SmartImage';
 
 const Projects = () => {
   const { content } = useSiteContent();
@@ -41,9 +42,10 @@ const Projects = () => {
               className="bg-white rounded-lg overflow-hidden shadow-md"
             >
               <div className="relative h-48 overflow-hidden">
-                <img 
+                <SmartImage
                   src={project.image} 
                   alt={project.title} 
+                  fallbackLabel={`${project.title} preview unavailable`}
                   className="w-full h-full object-cover transition-transform duration-500 hover:scale-105"
                 />
               </div>
@@ -64,7 +66,7 @@ const Projects = () => {
                 </p>
                 <Link 
                   to={`/projects/${project.id}`} 
-                  className="text-primary-600 font-medium flex items-center hover:text-primary-700 transition-colors"
+                  className="flex min-h-11 items-center font-medium text-primary-600 transition-colors hover:text-primary-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-600"
                 >
                   View Details <ArrowRight size={16} className="ml-1" />
                 </Link>

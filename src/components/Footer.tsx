@@ -16,7 +16,7 @@ const Footer = () => {
           <div className="flex space-x-6">
             <a 
               href={`mailto:${content.profile.email}`} 
-              className="text-gray-300 hover:text-white transition-colors"
+              className="inline-flex min-h-11 min-w-11 items-center justify-center rounded text-gray-300 hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
               aria-label="Email"
             >
               <Mail size={20} />
@@ -25,7 +25,7 @@ const Footer = () => {
               href={content.profile.linkedin} 
               target="_blank" 
               rel="noopener noreferrer" 
-              className="text-gray-300 hover:text-white transition-colors"
+              className="inline-flex min-h-11 min-w-11 items-center justify-center rounded text-gray-300 hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
               aria-label="LinkedIn"
             >
               <Linkedin size={20} />
@@ -34,7 +34,7 @@ const Footer = () => {
               href={content.profile.github} 
               target="_blank" 
               rel="noopener noreferrer"
-              className="text-gray-300 hover:text-white transition-colors"
+              className="inline-flex min-h-11 min-w-11 items-center justify-center rounded text-gray-300 hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
               aria-label="GitHub"
             >
               <Github size={20} />
@@ -43,7 +43,7 @@ const Footer = () => {
         </div>
         
         <div className="mt-6 pt-6 border-t border-gray-700 text-center text-gray-400 text-sm">
-          <p>&copy; {new Date().getFullYear()} {content.profile.name}. All rights reserved.</p>
+          <p>&copy; {new Date().getFullYear()} {content.profile.name}. {content.uiText.footerCopyrightSuffix}</p>
         </div>
       </div>
     </footer>

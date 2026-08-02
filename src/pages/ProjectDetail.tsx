@@ -3,6 +3,7 @@ import { useParams, Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { ArrowLeft, Calendar, Tag, Github, Linkedin, Globe, FileText } from 'lucide-react';
 import ImageModal from '../components/ImageModal';
+import SmartImage from '../components/SmartImage';
 import { useSiteContent } from '../hooks/useSiteContent';
 
 const ProjectDetail = () => {
@@ -36,7 +37,7 @@ const ProjectDetail = () => {
         <div className="mb-8">
           <Link 
             to="/projects" 
-            className="text-primary-600 font-medium flex items-center hover:text-primary-700 transition-colors"
+            className="flex min-h-11 items-center font-medium text-primary-600 transition-colors hover:text-primary-700"
           >
             <ArrowLeft size={16} className="mr-1" />
             Back to Projects
@@ -50,14 +51,14 @@ const ProjectDetail = () => {
           transition={{ duration: 0.5 }}
           className="mb-10"
         >
-          <div className="flex justify-between items-start mb-4">
+          <div className="flex flex-col justify-between gap-4 mb-4 sm:flex-row sm:items-start">
             <h1 className="text-3xl md:text-4xl font-bold text-gray-900">{project.title}</h1>
             {project.projectPdf && (
               <a
                 href={project.projectPdf}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex items-center bg-primary-600 text-white px-4 py-2 rounded-lg hover:bg-primary-700 transition-colors"
+                className="flex min-h-11 items-center justify-center bg-primary-600 text-white px-4 py-2 rounded-lg hover:bg-primary-700 transition-colors"
               >
                 <FileText size={20} className="mr-2" />
                 View Project PDF
@@ -91,16 +92,19 @@ const ProjectDetail = () => {
           transition={{ duration: 0.5, delay: 0.2 }}
           className="mb-10"
         >
-          <div 
-            className="bg-gray-100 rounded-lg p-4 cursor-pointer"
+          <button
+            type="button"
+            className="w-full bg-gray-100 rounded-lg p-4 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-600"
             onClick={() => setSelectedImage({ src: project.image, description: project.title })}
+            aria-label={`Open ${project.title} image`}
           >
-            <img 
+            <SmartImage
               src={project.image} 
               alt={project.title} 
+              fallbackLabel={`${project.title} preview unavailable`}
               className="w-full h-auto max-h-[60vh] object-contain rounded-lg mx-auto"
             />
-          </div>
+          </button>
         </motion.div>
 
         {/* Project Content */}
@@ -112,17 +116,17 @@ const ProjectDetail = () => {
             className="lg:col-span-2"
           >
             <div className="bg-white p-6 rounded-lg shadow-sm mb-8">
-              <h2 className="text-2xl font-bold text-gray-900 mb-4">Overview</h2>
+              <h2 className="text-2xl font-bold text-gray-900 mb-4">{content.uiText.overview}</h2>
               <p className="text-gray-700">{project.description}</p>
             </div>
 
             <div className="bg-white p-6 rounded-lg shadow-sm mb-8">
-              <h2 className="text-2xl font-bold text-gray-900 mb-4">Challenge</h2>
+              <h2 className="text-2xl font-bold text-gray-900 mb-4">{content.uiText.challenge}</h2>
               <p className="text-gray-700">{project.challenge}</p>
             </div>
 
             <div className="bg-white p-6 rounded-lg shadow-sm mb-8">
-              <h2 className="text-2xl font-bold text-gray-900 mb-4">Approach</h2>
+              <h2 className="text-2xl font-bold text-gray-900 mb-4">{content.uiText.approach}</h2>
               <ul className="list-disc list-inside text-gray-700 space-y-2">
                 {project.approach.map((item, index) => (
                   <li key={index}>{item}</li>
@@ -131,7 +135,7 @@ const ProjectDetail = () => {
             </div>
 
             <div className="bg-white p-6 rounded-lg shadow-sm mb-8">
-              <h2 className="text-2xl font-bold text-gray-900 mb-4">Results</h2>
+              <h2 className="text-2xl font-bold text-gray-900 mb-4">{content.uiText.results}</h2>
               <ul className="list-disc list-inside text-gray-700 space-y-2">
                 {project.results.map((item, index) => (
                   <li key={index}>{item}</li>
@@ -183,21 +187,24 @@ const ProjectDetail = () => {
                 transition={{ duration: 0.5, delay: 0.3 }}
                 className="bg-white p-6 rounded-lg shadow-sm space-y-8"
               >
-                <h2 className="text-2xl font-bold text-gray-900 mb-6">Project Screenshots</h2>
+                <h2 className="text-2xl font-bold text-gray-900 mb-6">{content.uiText.projectScreenshots}</h2>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   {project.additionalImages.map((image, index) => (
-                    <div 
+                    <button
+                      type="button"
                       key={index} 
-                      className="space-y-2 cursor-pointer transform transition-transform hover:scale-105"
+                      className="w-full space-y-2 cursor-pointer transform text-left transition-transform hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-600"
                       onClick={() => setSelectedImage(image)}
+                      aria-label={`Open screenshot ${index + 1}: ${image.description}`}
                     >
-                      <img 
+                      <SmartImage
                         src={image.src} 
-                        alt={`${project.title} screenshot ${index + 1}`} 
+                        alt={image.description || `${project.title} screenshot ${index + 1}`}
+                        fallbackLabel="Screenshot unavailable"
                         className="w-full h-48 object-cover rounded-lg shadow-sm"
                       />
                       <p className="text-sm text-gray-600 text-center">{image.description}</p>
-                    </div>
+                    </button>
                   ))}
                 </div>
               </motion.div>
@@ -210,7 +217,7 @@ const ProjectDetail = () => {
             transition={{ duration: 0.5, delay: 0.4 }}
           >
             <div className="bg-primary-50 p-6 rounded-lg shadow-sm mb-8 sticky top-24">
-              <h2 className="text-xl font-bold text-gray-900 mb-4">Project Links</h2>
+              <h2 className="text-xl font-bold text-gray-900 mb-4">{content.uiText.projectLinks}</h2>
               <div className="space-y-4">
                 {/* GitHub Link */}
                 <div className="flex items-center">

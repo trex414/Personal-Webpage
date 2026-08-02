@@ -1,6 +1,10 @@
 {
   "rewrites": [
     {
+      "source": "/api/contact",
+      "destination": "https://nmglnvrxgcngfrakrenp.supabase.co/functions/v1/contact"
+    },
+    {
       "source": "/(.*)",
       "destination": "/index.html"
     }

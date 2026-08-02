@@ -5,6 +5,7 @@ import { useSiteContent } from '../hooks/useSiteContent';
 const About = () => {
   const { content } = useSiteContent();
   const { pages, resume } = content;
+  const competencyIcons = [Code, ShieldCheck, BarChart2, Users, BookOpen];
 
   // Group skills by rating level and limit to 6 per category
   const skillLevels = {
@@ -62,41 +63,18 @@ const About = () => {
           >
             <h2 className="text-2xl font-bold text-gray-900 mb-6">{pages.aboutCompetenciesHeading}</h2>
             <ul className="space-y-4">
-              <li className="flex items-start">
-                <Code className="text-blue-600 mr-3 mt-1" size={20} />
-                <div>
-                  <h3 className="font-medium text-gray-900">Backend & Systems Development</h3>
-                  <p className="text-gray-600 text-sm">C, multithreading, Unix/Linux environments, HTTP servers, and custom shell tools</p>
-                </div>
-              </li>
-              <li className="flex items-start">
-                <ShieldCheck className="text-blue-600 mr-3 mt-1" size={20} />
-                <div>
-                  <h3 className="font-medium text-gray-900">Security & Cryptography</h3>
-                  <p className="text-gray-600 text-sm">Built privacy-focused tools and cryptographic protocols for decentralized systems</p>
-                </div>
-              </li>
-              <li className="flex items-start">
-                <BarChart2 className="text-blue-600 mr-3 mt-1" size={20} />
-                <div>
-                  <h3 className="font-medium text-gray-900">Data & Visualization</h3>
-                  <p className="text-gray-600 text-sm">Experience in SQL, Python, Power BI, and presenting insights through clear visuals</p>
-                </div>
-              </li>
-              <li className="flex items-start">
-                <Users className="text-blue-600 mr-3 mt-1" size={20} />
-                <div>
-                  <h3 className="font-medium text-gray-900">Leadership & Collaboration</h3>
-                  <p className="text-gray-600 text-sm">Led global and local teams—from Tanzania's classrooms to Cummins' digital tools</p>
-                </div>
-              </li>
-              <li className="flex items-start">
-                <BookOpen className="text-blue-600 mr-3 mt-1" size={20} />
-                <div>
-                  <h3 className="font-medium text-gray-900">Continuous Learning</h3>
-                  <p className="text-gray-600 text-sm">Motivated by hands-on challenges and always eager to grow my technical toolkit</p>
-                </div>
-              </li>
+              {pages.aboutCompetencies.map((item, index) => {
+                const Icon = competencyIcons[index % competencyIcons.length];
+                return (
+                  <li key={index} className="flex items-start">
+                    <Icon className="text-blue-600 mr-3 mt-1" size={20} />
+                    <div>
+                      <h3 className="font-medium text-gray-900">{item.title}</h3>
+                      <p className="text-gray-600 text-sm">{item.description}</p>
+                    </div>
+                  </li>
+                );
+              })}
             </ul>
           </motion.div>
         </div>

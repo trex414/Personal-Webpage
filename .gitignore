@@ -23,5 +23,8 @@ dist-ssr
 *.sln
 *.sw?
 .env
+.env.local
+.vercel/
+supabase/.temp/
 node_modules/
 .env

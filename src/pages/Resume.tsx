@@ -6,15 +6,15 @@ import { useSiteContent } from '../hooks/useSiteContent';
 const Resume = () => {
   const [activeTab, setActiveTab] = useState('experience');
   const { content } = useSiteContent();
-  const { resume, assets, pages } = content;
+  const { resume, assets, pages, uiText } = content;
 
   const tabs = [
-    { id: 'experience', label: 'Experience', icon: <Briefcase size={18} /> },
-    { id: 'education', label: 'Education', icon: <GraduationCap size={18} /> },
-    { id: 'skills', label: 'Skills', icon: <Code size={18} /> },
-    { id: 'certifications', label: 'Certifications', icon: <Award size={18} /> },
-    { id: 'volunteer', label: 'Volunteer Work', icon: <Heart size={18} /> },
-    { id: 'leadership', label: 'Leadership & Involvement', icon: <Users size={18} /> }
+    { id: 'experience', label: uiText.workExperience, icon: <Briefcase size={18} /> },
+    { id: 'education', label: uiText.education, icon: <GraduationCap size={18} /> },
+    { id: 'skills', label: uiText.technicalSkills, icon: <Code size={18} /> },
+    { id: 'certifications', label: uiText.certifications, icon: <Award size={18} /> },
+    { id: 'volunteer', label: uiText.volunteerWork, icon: <Heart size={18} /> },
+    { id: 'leadership', label: uiText.leadership, icon: <Users size={18} /> }
   ];
 
   const handleDownload = () => {
@@ -41,35 +41,37 @@ const Resume = () => {
           <p className="text-xl text-gray-600 mb-8">
             {pages.resumeIntro}
           </p>
-          <div className="flex justify-center gap-4">
+          <div className="flex flex-col justify-center gap-3 sm:flex-row sm:gap-4">
             <button 
               onClick={handleDownload}
-              className="inline-flex items-center bg-primary-600 hover:bg-primary-700 text-white font-medium py-2 px-4 rounded-lg transition-colors duration-300"
+              className="inline-flex min-h-11 items-center justify-center bg-primary-600 hover:bg-primary-700 text-white font-medium py-2 px-4 rounded-lg transition-colors duration-300"
             >
               <Download size={18} className="mr-2" />
-              Download Resume
+              {uiText.downloadResume}
             </button>
             <a 
               href={assets.resumePdf}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center bg-gray-100 hover:bg-gray-200 text-gray-700 font-medium py-2 px-4 rounded-lg transition-colors duration-300"
+              className="inline-flex min-h-11 items-center justify-center bg-gray-100 hover:bg-gray-200 text-gray-700 font-medium py-2 px-4 rounded-lg transition-colors duration-300"
             >
               <FileText size={18} className="mr-2" />
-              View Resume
+              {uiText.viewResume}
             </a>
           </div>
         </motion.div>
 
         {/* Tabs */}
-        <div className="mb-8">
+        <div className="mb-8 min-w-0 max-w-full">
           <div className="border-b border-gray-200">
-            <nav className="flex space-x-8 overflow-x-auto">
+            <p className="mb-2 text-xs text-gray-500 sm:hidden">Swipe to view all resume sections →</p>
+            <nav className="flex max-w-full space-x-3 overflow-x-auto overscroll-x-contain pb-1 sm:space-x-8" aria-label="Resume sections">
               {tabs.map((tab) => (
                 <button
                   key={tab.id}
                   onClick={() => setActiveTab(tab.id)}
-                  className={`py-4 px-1 flex items-center font-medium text-sm border-b-2 whitespace-nowrap ${
+                  aria-current={activeTab === tab.id ? 'page' : undefined}
+                  className={`flex min-h-11 flex-none items-center whitespace-nowrap border-b-2 px-2 py-3 text-sm font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-600 ${
                     activeTab === tab.id
                       ? 'border-primary-600 text-primary-600'
                       : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
@@ -92,7 +94,7 @@ const Resume = () => {
               transition={{ duration: 0.5 }}
               className="space-y-8"
             >
-              <h2 className="text-2xl font-bold text-gray-900 mb-6">Work Experience</h2>
+              <h2 className="text-2xl font-bold text-gray-900 mb-6">{uiText.workExperience}</h2>
               
               {resume.experience.map((exp, index) => (
                 <div key={index} className="relative pl-8 pb-8 border-l border-gray-200">
@@ -139,7 +141,7 @@ const Resume = () => {
               transition={{ duration: 0.5 }}
               className="space-y-8"
             >
-              <h2 className="text-2xl font-bold text-gray-900 mb-6">Education</h2>
+              <h2 className="text-2xl font-bold text-gray-900 mb-6">{uiText.education}</h2>
               
               {resume.education.map((edu, index) => (
                 <div key={index} className="relative pl-8 pb-8 border-l border-gray-200">
@@ -197,7 +199,7 @@ const Resume = () => {
               animate={{ opacity: 1 }}
               transition={{ duration: 0.5 }}
             >
-              <h2 className="text-2xl font-bold text-gray-900 mb-6">Technical Skills</h2>
+              <h2 className="text-2xl font-bold text-gray-900 mb-6">{uiText.technicalSkills}</h2>
               
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 {resume.skills.map((skillCategory, index) => (
@@ -226,7 +228,7 @@ const Resume = () => {
               transition={{ duration: 0.5 }}
               className="space-y-6"
             >
-              <h2 className="text-2xl font-bold text-gray-900 mb-6">Certifications</h2>
+              <h2 className="text-2xl font-bold text-gray-900 mb-6">{uiText.certifications}</h2>
               
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 {resume.certifications.map((cert, index) => (
@@ -247,7 +249,7 @@ const Resume = () => {
               transition={{ duration: 0.5 }}
               className="space-y-6"
             >
-              <h2 className="text-2xl font-bold text-gray-900 mb-6">Volunteer Work</h2>
+              <h2 className="text-2xl font-bold text-gray-900 mb-6">{uiText.volunteerWork}</h2>
               
               <div className="space-y-8">
                 {resume.volunteer.map((vol, index) => (
@@ -292,7 +294,7 @@ const Resume = () => {
               transition={{ duration: 0.5 }}
               className="space-y-6"
             >
-              <h2 className="text-2xl font-bold text-gray-900 mb-6">Leadership & Involvement</h2>
+              <h2 className="text-2xl font-bold text-gray-900 mb-6">{uiText.leadership}</h2>
               
               <div className="space-y-8">
                 {resume.leadership.map((item, index) => (

@@ -3,6 +3,17 @@
 @tailwind utilities;
 
 @layer base {
+  html,
+  body {
+    max-width: 100%;
+    overflow-x: hidden;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--primary-600);
+    outline-offset: 3px;
+  }
+
   :root {
     /* Default Gold Theme */
     --primary-50: #FFF3D6;
@@ -52,7 +63,59 @@
 
 @layer components {
   .admin-input {
-    @apply w-full rounded-lg border border-gray-300 px-3 py-2 text-gray-900 outline-none transition-colors focus:border-primary-500 focus:ring-2 focus:ring-primary-500;
+    @apply min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-slate-950 outline-none transition-colors placeholder:text-slate-400 focus:border-amber-500 focus:ring-2 focus:ring-amber-500/30 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-500;
+  }
+
+  .admin-card {
+    @apply rounded-2xl border border-slate-200 bg-white shadow-sm;
+  }
+
+  .admin-title {
+    @apply text-3xl font-black tracking-tight text-slate-950 sm:text-4xl;
+  }
+
+  .admin-eyebrow {
+    @apply text-xs font-black uppercase tracking-[0.18em] text-amber-700;
+  }
+
+  .admin-description {
+    @apply mt-2 max-w-3xl text-slate-600;
+  }
+
+  .admin-summary {
+    @apply flex min-h-14 cursor-pointer list-none items-center px-5 py-4 text-lg font-bold text-slate-950 marker:content-none;
+  }
+
+  .admin-primary-button {
+    @apply inline-flex min-h-11 items-center gap-2 rounded-lg bg-slate-950 px-4 py-2 text-sm font-bold text-white transition hover:bg-slate-800 focus-visible:ring-2 focus-visible:ring-amber-500 disabled:cursor-not-allowed disabled:opacity-45;
+  }
+
+  .admin-secondary-button {
+    @apply inline-flex min-h-11 items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-bold text-slate-700 transition hover:bg-slate-50 focus-visible:ring-2 focus-visible:ring-amber-500 disabled:cursor-not-allowed disabled:opacity-45;
+  }
+
+  .admin-icon-button {
+    @apply inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg transition hover:bg-slate-100 focus-visible:ring-2 focus-visible:ring-amber-500 disabled:cursor-not-allowed disabled:opacity-35;
+  }
+
+  .admin-filter-button {
+    @apply min-h-11 flex-none rounded-full border border-slate-300 px-4 py-2 text-sm font-bold capitalize transition hover:bg-slate-100;
+  }
+
+  .admin-check {
+    @apply inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-slate-700;
+  }
+
+  .admin-check input {
+    @apply h-5 w-5 accent-amber-600;
+  }
+
+  .admin-empty {
+    @apply rounded-xl border border-dashed border-slate-300 bg-slate-50 p-8 text-center text-sm text-slate-500;
+  }
+
+  .admin-demo-note {
+    @apply rounded-xl border border-amber-300 bg-amber-100 p-4 text-sm font-semibold text-amber-950;
   }
 }
 
@@ -104,5 +167,16 @@
     background-color: #111827;
     border-color: #4b5563;
     color: #f9fafb;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 }

@@ -14,13 +14,15 @@ const Navbar = () => {
     setIsOpen(false);
   }, [location]);
 
-  const navLinks = [
-    { name: 'Home', path: '/' },
-    { name: 'About', path: '/about' },
-    { name: 'Projects', path: '/projects' },
-    { name: 'Resume', path: '/resume' },
-    { name: 'Contact', path: '/contact' },
-  ];
+  const navLinks = content.navigation
+    .filter(link => link.visible)
+    .map((link, index) => ({ name: link.label, path: link.path, order: index }))
+    .concat(
+      content.customPages
+        .filter(page => page.published && page.showInNavigation)
+        .map(page => ({ name: page.navigationLabel || page.title, path: `/pages/${page.slug}`, order: page.navigationOrder }))
+    )
+    .sort((a, b) => a.order - b.order);
 
   const isActive = (path: string) => {
     if (path === '/' && location.pathname === '/') return true;
@@ -32,7 +34,7 @@ const Navbar = () => {
     <nav className="fixed w-full z-50 bg-gray-50 shadow-sm">
       <div className="container mx-auto px-4 md:px-6 py-4">
         <div className="flex justify-between items-center">
-          <Link to="/" className="text-2xl font-bold text-primary-600">
+          <Link to="/" className="inline-flex min-h-11 items-center rounded text-2xl font-bold text-primary-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-600">
             {content.pages.siteName}
           </Link>
 
@@ -42,7 +44,7 @@ const Navbar = () => {
               <Link
                 key={link.path}
                 to={link.path}
-                className={`font-medium transition-colors duration-300 ${
+                className={`inline-flex min-h-11 items-center rounded px-1 font-medium transition-colors duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-600 ${
                   isActive(link.path)
                     ? 'text-primary-600'
                     : 'text-gray-700 hover:text-primary-600'
@@ -51,17 +53,17 @@ const Navbar = () => {
                 {link.name}
               </Link>
             ))}
-            <div className="flex items-center space-x-2">
+            {content.appearance.allowThemeToggle && <div className="flex items-center space-x-2">
               {scheme === 'cummins' && (
                 <img 
-                  src="/images/Cummins-Logo.wine.png" 
+                  src={content.assets.cumminsLogo}
                   alt="Cummins Logo" 
                   className="w-8 h-8 object-contain"
                 />
               )}
               <button
                 onClick={toggleScheme}
-                className="p-2 rounded-full hover:bg-gray-200 transition-colors"
+                className="min-h-11 min-w-11 p-2 rounded-full hover:bg-gray-200 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-600"
                 aria-label="Toggle theme"
               >
                 {scheme === 'dark' ? (
@@ -70,21 +72,21 @@ const Navbar = () => {
                   <Moon size={20} className="text-primary-600" />
                 )}
               </button>
-            </div>
+            </div>}
           </div>
 
           {/* Mobile Navigation Toggle */}
           <div className="md:hidden flex items-center space-x-2">
-            {scheme === 'cummins' && (
+            {content.appearance.allowThemeToggle && scheme === 'cummins' && (
               <img 
-                src="/images/Cummins-Logo.wine.png" 
+                src={content.assets.cumminsLogo}
                 alt="Cummins Logo" 
                 className="w-8 h-8 object-contain"
               />
             )}
-            <button
+            {content.appearance.allowThemeToggle && <button
               onClick={toggleScheme}
-              className="p-2 rounded-full hover:bg-gray-200 transition-colors"
+              className="min-h-11 min-w-11 p-2 rounded-full hover:bg-gray-200 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-600"
               aria-label="Toggle theme"
             >
               {scheme === 'dark' ? (
@@ -92,10 +94,13 @@ const Navbar = () => {
               ) : (
                 <Moon size={20} className="text-primary-600" />
               )}
-            </button>
+            </button>}
             <button
-              className="text-gray-700 focus:outline-none"
+              className="inline-flex min-h-11 min-w-11 items-center justify-center rounded text-gray-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-600"
               onClick={() => setIsOpen(!isOpen)}
+              aria-label={isOpen ? 'Close navigation menu' : 'Open navigation menu'}
+              aria-expanded={isOpen}
+              aria-controls="mobile-navigation"
             >
               {isOpen ? <X size={24} /> : <Menu size={24} />}
             </button>
@@ -105,13 +110,13 @@ const Navbar = () => {
 
       {/* Mobile Navigation Menu */}
       {isOpen && (
-        <div className="md:hidden bg-white shadow-lg">
+        <div id="mobile-navigation" className="md:hidden bg-white shadow-lg">
           <div className="container mx-auto px-4 py-3 flex flex-col space-y-3">
             {navLinks.map((link) => (
               <Link
                 key={link.path}
                 to={link.path}
-                className={`py-2 font-medium ${
+                className={`flex min-h-11 items-center rounded px-2 py-2 font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-600 ${
                   isActive(link.path)
                     ? 'text-primary-600'
                     : 'text-gray-700 hover:text-primary-600'

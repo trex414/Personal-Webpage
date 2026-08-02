@@ -12,7 +12,7 @@ export const useResume = () => {
         const data = await parseResume();
         setResumeData(data);
         setLoading(false);
-      } catch (err) {
+      } catch {
         setError('Failed to parse resume data');
         setLoading(false);
       }

@@ -30,7 +30,8 @@ const LinkedInFeed = () => {
     <div className="relative">
       <div 
         ref={scrollRef}
-        className="flex overflow-x-auto gap-6 pb-6 snap-x"
+        className="flex max-w-full overflow-x-auto gap-4 pb-6 snap-x snap-mandatory md:gap-6"
+        aria-label="Latest LinkedIn updates"
       >
         {posts.map((post, index) => (
           <a 
@@ -38,7 +39,7 @@ const LinkedInFeed = () => {
             href={post.url}
             target="_blank"
             rel="noopener noreferrer"
-            className="min-w-[400px] snap-start bg-white rounded-lg shadow-md p-6 transition-transform hover:scale-[1.02] hover:shadow-lg"
+            className="w-[calc(100vw-2rem)] max-w-[400px] flex-none snap-start rounded-lg bg-white p-5 shadow-md transition-transform hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-600 md:p-6"
           >
             <div className="flex items-center mb-4">
               <img 
@@ -47,8 +48,8 @@ const LinkedInFeed = () => {
                 className="w-12 h-12 rounded-full object-cover"
               />
               <div className="ml-3">
-                <h3 className="font-bold text-gray-900">Trey Rosenfeldt</h3>
-                <p className="text-gray-600 text-sm">Incoming Data Engineer at Cummins | Purdue CS Graduate</p>
+                <h3 className="font-bold text-gray-900">{content.profile.name}</h3>
+                <p className="text-gray-600 text-sm">{content.profile.headline}</p>
                 <p className="text-gray-500 text-xs">{post.date}</p>
               </div>
             </div>
