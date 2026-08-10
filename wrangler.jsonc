@@ -13,7 +13,7 @@
     {
       "binding": "DB",
       "database_name": "portfolio-cms",
-      "database_id": "REPLACE_WITH_D1_DATABASE_ID",
+      "database_id": "1dedce8c-8241-47de-a810-4474dc0a67dd",
       "migrations_dir": "migrations"
     }
   ],
@@ -26,9 +26,9 @@
   "vars": {
     "ENVIRONMENT": "production",
     "ADMIN_EMAIL": "treyrosenfeldt@gmail.com",
-    "ACCESS_TEAM_DOMAIN": "https://REPLACE_WITH_TEAM.cloudflareaccess.com",
-    "ACCESS_AUD": "REPLACE_WITH_ACCESS_AUDIENCE",
-    "TURNSTILE_SITE_KEY": "REPLACE_WITH_TURNSTILE_SITE_KEY"
+    "ACCESS_TEAM_DOMAIN": "https://treyrosenfeldt.cloudflareaccess.com",
+    "ACCESS_AUD": "c0d9c15551a960fe6507c3eaa3636b1a703de6a854f65f7d08d815762dbd40ad",
+    "TURNSTILE_SITE_KEY": "0x4AAAAAAEMW4o3q5bcCFDP-"
   },
   "observability": {
     "enabled": true
