@@ -10,6 +10,7 @@ lerna-debug.log*
 node_modules
 dist
 dist-ssr
+*.tsbuildinfo
 *.local
 
 # Editor directories and files
@@ -24,7 +25,10 @@ dist-ssr
 *.sw?
 .env
 .env.local
-.vercel/
+.wrangler/
 supabase/.temp/
+.dev.vars
+.dev.vars.*
+!.dev.vars.example
 node_modules/
 .env

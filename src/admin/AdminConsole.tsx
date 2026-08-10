@@ -8,22 +8,18 @@ import {
   fetchMediaAssets,
   fetchRevisions,
   initializeAdminSession,
-  isSupabaseConfigured,
-  onAdminAuthStateChange,
   publishSiteContent,
   restoreRevision,
   saveDraft,
   signOutAdmin,
-  updateAdminPassword,
   updateContactSubmission,
   type ContactSubmission,
   type ContentRevision,
   type MediaAsset
-} from '../lib/supabase';
+} from '../lib/api';
 import { PREVIEW_CONTENT_KEY, SITE_CONTENT_KEY, useSiteContent } from '../hooks/useSiteContent';
 import { normalizeSiteContent, type SiteContent } from '../utils/siteContent';
 import { collectHealthIssues, collectImageUrls, getChangeSummary, validateSiteContent } from './adminUtils';
-import AdminLogin from './components/AdminLogin';
 import AdminSidebar from './components/AdminSidebar';
 import PreviewPane from './components/PreviewPane';
 import AppearancePanel from './panels/AppearancePanel';
@@ -69,8 +65,6 @@ const AdminConsole = () => {
   const [status, setStatus] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [publishing, setPublishing] = useState(false);
-  const [passwordRecovery, setPasswordRecovery] = useState(false);
-  const [newPassword, setNewPassword] = useState('');
   const [brokenAssets, setBrokenAssets] = useState<string[]>([]);
   const broadcastRef = useRef<BroadcastChannel | null>(null);
 
@@ -85,7 +79,7 @@ const AdminConsole = () => {
     const root = document.documentElement;
     const wasDark = root.classList.contains('dark');
     root.classList.remove('dark');
-    return () => root.classList.toggle('dark', wasDark);
+    return () => { root.classList.toggle('dark', wasDark); };
   }, []);
 
   useEffect(() => {
@@ -128,26 +122,12 @@ const AdminConsole = () => {
       setDataLoading(false);
       return;
     }
-    if (!isSupabaseConfigured) {
-      setAuthLoading(false);
-      setDataLoading(false);
-      return;
-    }
     let active = true;
-    const unsubscribe = onAdminAuthStateChange((email, event) => {
-      if (!active) return;
-      setSessionEmail(email);
-      if (event === 'PASSWORD_RECOVERY') setPasswordRecovery(true);
-      if (!email) {
-        setHydrated(false);
-        setDataLoading(false);
-      }
-    });
     initializeAdminSession()
       .then(session => active && setSessionEmail(session.email))
       .catch(authError => active && setError(authError instanceof Error ? authError.message : 'Unable to restore the secure session.'))
       .finally(() => active && setAuthLoading(false));
-    return () => { active = false; unsubscribe(); };
+    return () => { active = false; };
   }, [content, demo]);
 
   useEffect(() => {
@@ -170,7 +150,7 @@ const AdminConsole = () => {
         if (messageResult.status === 'fulfilled') setMessages(messageResult.value);
         if (mediaResult.status === 'fulfilled') setMedia(mediaResult.value);
         if (messageResult.status === 'rejected' || mediaResult.status === 'rejected') {
-          setStatus('Core editing is ready. Apply the latest Supabase migration to enable all inbox and media-library features.');
+          setStatus('Core editing is ready. Apply the latest Cloudflare D1 migration to enable all inbox and media-library features.');
         }
       })
       .catch(loadError => setError(loadError instanceof Error ? loadError.message : 'Unable to load the owner console.'))
@@ -247,11 +227,8 @@ const AdminConsole = () => {
     }
   };
 
-  if (!demo && !isSupabaseConfigured) {
-    return <div className="flex min-h-screen items-center justify-center bg-slate-950 p-4"><div className="max-w-lg rounded-2xl bg-white p-7"><h1 className="text-2xl font-black">Admin setup needed</h1><p className="mt-3 text-slate-600">Add the Supabase URL and anonymous key to the local and Vercel environment settings, then restart the site.</p><Link to="/" className="mt-5 inline-flex font-bold text-amber-700">Return to portfolio</Link></div></div>;
-  }
   if (authLoading) return <div className="flex min-h-screen items-center justify-center bg-slate-950 text-white"><div role="status" className="text-center"><ShieldCheck className="mx-auto text-amber-500" size={38} /><p className="mt-4 font-bold">Checking your secure session…</p></div></div>;
-  if (!demo && !sessionEmail) return <AdminLogin error={error} onError={setError} onSignedIn={setSessionEmail} />;
+  if (!demo && !sessionEmail) return <div className="flex min-h-screen items-center justify-center bg-slate-950 p-4"><div className="max-w-lg rounded-2xl bg-white p-7"><h1 className="text-2xl font-black">Cloudflare Access required</h1><p className="mt-3 text-slate-600">The owner console could not verify your Cloudflare Access session. Confirm the Access policy and Worker variables, then reload this page.</p>{error && <p className="mt-3 rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</p>}<div className="mt-5 flex gap-4"><button className="font-bold text-amber-700" onClick={() => window.location.reload()}>Try again</button><Link to="/" className="font-bold text-slate-700">Return to portfolio</Link></div></div></div>;
   if (dataLoading) return <div className="flex min-h-screen items-center justify-center bg-slate-100"><div role="status" className="text-center"><RefreshCcw className="mx-auto animate-spin text-amber-600" /><p className="mt-3 font-bold text-slate-800">Preparing your portfolio studio…</p></div></div>;
 
   const common = { draft, onChange: setDraft };
@@ -305,27 +282,6 @@ const AdminConsole = () => {
       </div>
       {(status || error) && <div className={`fixed bottom-24 right-4 z-40 max-w-md rounded-xl border p-4 shadow-xl sm:bottom-5 ${error ? 'border-red-200 bg-red-50 text-red-800' : 'border-emerald-200 bg-emerald-50 text-emerald-800'}`} role={error ? 'alert' : 'status'}><button className="float-right ml-4" onClick={() => { setStatus(null); setError(null); }} aria-label="Dismiss message"><X size={17} /></button><p className="font-semibold">{error || status}</p></div>}
       <PreviewPane open={previewOpen} mobile={mobilePreview} onMobileChange={setMobilePreview} onClose={() => setPreviewOpen(false)} onOpenWindow={openPreviewWindow} />
-      {passwordRecovery && (
-        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-slate-950/70 p-4">
-          <form className="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl" onSubmit={async event => {
-            event.preventDefault();
-            setError(null);
-            try {
-              await updateAdminPassword(newPassword);
-              setPasswordRecovery(false);
-              setNewPassword('');
-              setStatus('Password updated successfully.');
-            } catch (passwordError) {
-              setError(passwordError instanceof Error ? passwordError.message : 'Unable to update the password.');
-            }
-          }}>
-            <h2 className="text-2xl font-black">Choose a new password</h2>
-            <p className="mt-2 text-sm text-slate-600">Use at least 12 characters and avoid reusing another account password.</p>
-            <label className="mt-5 block"><span className="text-sm font-semibold">New password</span><input className="admin-input mt-1.5" type="password" minLength={12} autoComplete="new-password" required value={newPassword} onChange={event => setNewPassword(event.target.value)} /></label>
-            <button className="admin-primary-button mt-5 w-full justify-center">Update password</button>
-          </form>
-        </div>
-      )}
     </div>
   );
 };

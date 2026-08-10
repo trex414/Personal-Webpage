@@ -1,6 +1,6 @@
 import { Archive, Mail, Reply, Trash2 } from 'lucide-react';
 import { useMemo, useState } from 'react';
-import type { ContactStatus, ContactSubmission } from '../../lib/supabase';
+import type { ContactStatus, ContactSubmission } from '../../lib/api';
 import AdminField from '../components/AdminField';
 
 const MessagesPanel = ({

@@ -1,5 +1,5 @@
 import { Activity, Clock3, FileText, FolderKanban, Mail, Save } from 'lucide-react';
-import type { ContentRevision } from '../../lib/supabase';
+import type { ContentRevision } from '../../lib/api';
 import type { SiteContent } from '../../utils/siteContent';
 import type { HealthIssue } from '../adminUtils';
 import type { AdminSection } from '../types';

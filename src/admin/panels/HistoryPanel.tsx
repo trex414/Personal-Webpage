@@ -1,5 +1,5 @@
 import { Eye, RotateCcw } from 'lucide-react';
-import type { ContentRevision } from '../../lib/supabase';
+import type { ContentRevision } from '../../lib/api';
 
 const HistoryPanel = ({ revisions, demo, onPreview, onRestore }: { revisions: ContentRevision[]; demo: boolean; onPreview: (revision: ContentRevision) => void; onRestore: (revision: ContentRevision) => void }) => (
   <div className="space-y-6">

@@ -103,7 +103,7 @@ const AdminSidebar = ({
         })}
       </nav>
       <div className="border-t border-slate-800 p-4 text-xs text-slate-400">
-        <p className="flex items-center"><Gauge className="mr-2" size={15} /> Secure Supabase workspace</p>
+        <p className="flex items-center"><Gauge className="mr-2" size={15} /> Secure Cloudflare workspace</p>
       </div>
     </div>
   );

@@ -2,11 +2,10 @@ import { FileText, Image, Search, Trash2, Upload } from 'lucide-react';
 import { useMemo, useRef, useState } from 'react';
 import {
   deleteMediaAsset,
-  saveMediaAsset,
   updateMediaAsset,
-  uploadPublicFile,
+  uploadMediaFile,
   type MediaAsset
-} from '../../lib/supabase';
+} from '../../lib/api';
 import type { SiteContent } from '../../utils/siteContent';
 import { findAssetUsage } from '../adminUtils';
 
@@ -35,22 +34,9 @@ const MediaPanel = ({
 
   const handleUpload = async (file: File) => {
     if (demo) return;
-    const fileKind = file.type === 'application/pdf' ? 'document' : 'image';
-    const bucket = fileKind === 'document' ? 'site-documents' : 'site-images';
-    const safeName = file.name.replace(/[^a-z0-9._-]/gi, '-').toLowerCase();
-    const path = `${Date.now()}-${safeName}`;
     setUploading(true);
     try {
-      const publicUrl = await uploadPublicFile(bucket, path, file);
-      const asset = await saveMediaAsset({
-        bucket,
-        path,
-        public_url: publicUrl,
-        name: file.name,
-        kind: fileKind,
-        alt_text: fileKind === 'image' ? file.name.replace(/\.[^.]+$/, '').replace(/[-_]/g, ' ') : '',
-        size_bytes: file.size
-      });
+      const asset = await uploadMediaFile(file);
       onAssetsChange([asset, ...assets.filter(item => item.id !== asset.id)]);
       onStatus(`${file.name} added to the media library.`);
     } catch (error) {

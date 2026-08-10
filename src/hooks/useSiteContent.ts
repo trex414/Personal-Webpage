@@ -1,5 +1,5 @@
 import { createContext, createElement, type ReactNode, useCallback, useContext, useEffect, useMemo, useState } from 'react';
-import { fetchSiteContent, isSupabaseConfigured } from '../lib/supabase';
+import { fetchSiteContent } from '../lib/api';
 import { defaultSiteContent, normalizeSiteContent, type SiteContent } from '../utils/siteContent';
 
 export const SITE_CONTENT_KEY = 'portfolio';
@@ -17,7 +17,7 @@ const SiteContentContext = createContext<SiteContentContextValue | null>(null);
 
 export const SiteContentProvider = ({ children }: { children: ReactNode }) => {
   const [content, setContent] = useState<SiteContent>(defaultSiteContent);
-  const [loading, setLoading] = useState(isSupabaseConfigured);
+  const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [requestVersion, setRequestVersion] = useState(0);
 
@@ -31,11 +31,6 @@ export const SiteContentProvider = ({ children }: { children: ReactNode }) => {
       } catch {
         setError('The preview data is invalid. Return to the admin page and open a new preview.');
       }
-      setLoading(false);
-      return;
-    }
-
-    if (!isSupabaseConfigured) {
       setLoading(false);
       return;
     }

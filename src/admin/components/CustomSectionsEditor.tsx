@@ -50,7 +50,7 @@ const CustomSectionsEditor = ({ sections, onChange }: { sections: CustomSection[
         <details key={section.id} className="rounded-xl border border-slate-200 bg-white" open={index === sections.length - 1}>
           <summary className="flex min-h-12 cursor-pointer items-center gap-3 px-4 py-3 font-semibold text-slate-900">
             <span className="rounded bg-slate-100 px-2 py-1 text-xs uppercase text-slate-600">{section.type}</span>
-            <span className="flex-1 truncate">{'heading' in section ? section.heading || 'Untitled section' : section.type}</span>
+            <span className="flex-1 truncate">{section.heading || 'Untitled section'}</span>
           </summary>
           <div className="space-y-4 border-t border-slate-200 p-4">
             <div className="flex flex-wrap items-center justify-between gap-3">

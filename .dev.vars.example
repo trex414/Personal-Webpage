@@ -1,0 +1,7 @@
+ENVIRONMENT=development
+DEV_ADMIN_EMAIL=treyrosenfeldt@gmail.com
+ADMIN_EMAIL=treyrosenfeldt@gmail.com
+TURNSTILE_SITE_KEY=1x00000000000000000000AA
+TURNSTILE_SECRET_KEY=1x0000000000000000000000000000000AA
+ACCESS_TEAM_DOMAIN=https://example.cloudflareaccess.com
+ACCESS_AUD=development-placeholder

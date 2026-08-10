@@ -1,15 +1,65 @@
-import { type FormEvent, useState } from 'react';
+import { type FormEvent, useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import { Mail, Phone, Linkedin, Send } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useSiteContent } from '../hooks/useSiteContent';
-import { insertContactSubmission, isSupabaseConfigured } from '../lib/supabase';
+import { fetchPublicConfig, insertContactSubmission } from '../lib/api';
+
+let turnstileLoader: Promise<void> | null = null;
+
+const loadTurnstile = () => {
+  if (window.turnstile) return Promise.resolve();
+  if (turnstileLoader) return turnstileLoader;
+  turnstileLoader = new Promise<void>((resolve, reject) => {
+    const existing = document.querySelector<HTMLScriptElement>('script[data-portfolio-turnstile]');
+    const script = existing ?? document.createElement('script');
+    const onLoad = () => resolve();
+    const onError = () => reject(new Error('The security check could not load.'));
+    script.addEventListener('load', onLoad, { once: true });
+    script.addEventListener('error', onError, { once: true });
+    if (!existing) {
+      script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+      script.async = true;
+      script.defer = true;
+      script.dataset.portfolioTurnstile = 'true';
+      document.head.appendChild(script);
+    }
+  });
+  return turnstileLoader;
+};
 
 const Contact = () => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [turnstileToken, setTurnstileToken] = useState('');
+  const turnstileContainer = useRef<HTMLDivElement>(null);
+  const turnstileWidget = useRef<string | null>(null);
   const navigate = useNavigate();
   const { content } = useSiteContent();
+
+  useEffect(() => {
+    let active = true;
+    Promise.all([fetchPublicConfig(), loadTurnstile()])
+      .then(([config]) => {
+        if (!active || !turnstileContainer.current || !window.turnstile) return;
+        turnstileWidget.current = window.turnstile.render(turnstileContainer.current, {
+          sitekey: config.turnstileSiteKey,
+          callback: token => setTurnstileToken(token),
+          'expired-callback': () => setTurnstileToken(''),
+          'error-callback': () => {
+            setTurnstileToken('');
+            setError('The security check could not load. Please refresh and try again.');
+          },
+          theme: 'light'
+        });
+      })
+      .catch(loadError => active && setError(loadError instanceof Error ? loadError.message : 'The security check could not load.'));
+    return () => {
+      active = false;
+      if (turnstileWidget.current && window.turnstile) window.turnstile.remove(turnstileWidget.current);
+      turnstileWidget.current = null;
+    };
+  }, []);
 
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -18,28 +68,17 @@ const Contact = () => {
 
     try {
       const formData = Object.fromEntries(new FormData(e.currentTarget));
+      const securityToken = turnstileToken || String(formData['cf-turnstile-response'] ?? '');
 
-      if (isSupabaseConfigured) {
-        await insertContactSubmission({
-          name: String(formData.name),
-          email: String(formData.email),
-          subject: String(formData.subject),
-          message: String(formData.message),
-          company: String(formData.company ?? '')
-        });
-      } else {
-        const response = await fetch('https://formspree.io/f/xkgraqpy', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json'
-          },
-          body: JSON.stringify(formData),
-        });
-
-        if (!response.ok) {
-          throw new Error('Failed to submit form');
-        }
-      }
+      if (!securityToken) throw new Error('Please complete the security check.');
+      await insertContactSubmission({
+        name: String(formData.name),
+        email: String(formData.email),
+        subject: String(formData.subject),
+        message: String(formData.message),
+        company: String(formData.company ?? ''),
+        turnstileToken: securityToken
+      });
 
       navigate('/success');
     } catch (err) {
@@ -47,6 +86,8 @@ const Contact = () => {
       setError(message.includes('Edge Function') || message.includes('Failed to fetch')
         ? 'The message service is temporarily unavailable. Please email me directly at treyrosenfeldt@gmail.com while it is being restored.'
         : message || 'Your message could not be sent. Please try again.');
+      if (turnstileWidget.current && window.turnstile) window.turnstile.reset(turnstileWidget.current);
+      setTurnstileToken('');
     } finally {
       setIsSubmitting(false);
     }
@@ -211,6 +252,7 @@ const Contact = () => {
                     placeholder="Your message here..."
                   ></textarea>
                 </div>
+                <div className="mb-6 min-h-[65px]" ref={turnstileContainer} aria-label="Security verification" />
                 
                 <button
                   type="submit"

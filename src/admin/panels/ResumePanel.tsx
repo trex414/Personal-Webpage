@@ -1,6 +1,6 @@
 import { ArrowDown, ArrowUp, ExternalLink, FileCheck2, Plus, Trash2, Upload } from 'lucide-react';
 import { useRef, useState } from 'react';
-import { saveMediaAsset, uploadPublicFile, type MediaAsset } from '../../lib/supabase';
+import { uploadMediaFile, type MediaAsset } from '../../lib/api';
 import type { ResumeData } from '../../utils/resumeData';
 import type { SiteContent } from '../../utils/siteContent';
 import AdminField from '../components/AdminField';
@@ -78,20 +78,9 @@ const ResumePanel = ({
     if (demo) return;
     setUploading(true);
     try {
-      const safeName = file.name.replace(/[^a-z0-9._-]/gi, '-').toLowerCase();
-      const path = `${Date.now()}-${safeName}`;
-      const publicUrl = await uploadPublicFile('site-documents', path, file);
-      const asset = await saveMediaAsset({
-        bucket: 'site-documents',
-        path,
-        public_url: publicUrl,
-        name: file.name,
-        kind: 'document',
-        alt_text: '',
-        size_bytes: file.size
-      });
+      const asset = await uploadMediaFile(file);
       onAssetAdded(asset);
-      onChange({ ...draft, assets: { ...draft.assets, resumePdf: publicUrl } });
+      onChange({ ...draft, assets: { ...draft.assets, resumePdf: asset.public_url } });
       onStatus(`${file.name} uploaded and selected as the active résumé. Publish when you are ready to make it public.`);
     } catch (error) {
       onError(error instanceof Error ? error.message : 'Unable to upload the résumé PDF.');

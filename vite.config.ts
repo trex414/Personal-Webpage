@@ -1,5 +1,6 @@
-import { defineConfig, loadEnv, type Plugin } from 'vite';
+import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
+import { cloudflare } from '@cloudflare/vite-plugin';
 
 const browserTerminalLogs = (): Plugin => ({
   name: 'browser-terminal-logs',
@@ -33,26 +34,12 @@ const browserTerminalLogs = (): Plugin => ({
 });
 
 // https://vitejs.dev/config/
-export default defineConfig(({ mode }) => {
-  const environment = loadEnv(mode, process.cwd(), 'VITE_');
-  const supabaseTarget = environment.VITE_SUPABASE_URL;
-
-  return {
-    plugins: [react(), browserTerminalLogs()],
-    server: supabaseTarget ? {
-      proxy: {
-        '/api/contact': {
-          target: supabaseTarget,
-          changeOrigin: true,
-          rewrite: () => '/functions/v1/contact'
-        }
-      }
-    } : undefined,
+export default defineConfig({
+    plugins: [react(), cloudflare(), browserTerminalLogs()],
     optimizeDeps: {
       // Bundle Lucide's export graph into one development dependency.
       // Loading every icon module directly causes Edge blockers to reject
       // the unrelated `icons/fingerprint.js` URL and prevents React startup.
       include: ['lucide-react'],
     }
-  };
 });
